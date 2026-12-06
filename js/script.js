@@ -454,6 +454,12 @@ hotspots.forEach(zone => {
       url: BLOG_BASE + '/search/label/%5BVector%20painting%5D',
       items: [
         {
+          title: 'Ngâm',
+          img: 'images/Ngam_V2.png',
+          link: BLOG_BASE + '/search/label/%5BVector%20painting%5D',
+          isLocal: true
+        },
+        {
           title: '[Vector painting] 14',
           img: 'images/gallery-vector-14.png',
           link: BLOG_BASE + '/2025/12/vector-painting-14.html'
@@ -627,7 +633,8 @@ hotspots.forEach(zone => {
           if (img) parsed.push({ title, img, link });
         });
         if (parsed.length > 0) {
-          cat.items = parsed;
+          const pinnedLocal = (cat.items || []).filter(item => item.isLocal);
+          cat.items = [...pinnedLocal, ...parsed];
           loadedFeeds[catKey] = true;
         }
       } catch (err) {}
