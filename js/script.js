@@ -516,6 +516,80 @@ hotspots.forEach(zone => {
   let currentItems = [];
   let currentIndex = 0;
   let activeTrackIdx = 0;
+  let activeVisionTab = 'vision';
+  let isVisionCollapsed = false;
+
+  const MUSIC_DESCRIPTIONS = {
+    vision: {
+      title: 'My Vision – A New World of Music for Kids &amp; Teens',
+      switchLabel: '⚙ Quy trình sáng tạo',
+      switchTarget: 'process',
+      bodyHtml: `
+        <p>Tôi mong muốn xây dựng một thư viện âm nhạc mới dành cho trẻ em và thanh thiếu niên, đặc biệt là lứa tuổi từ 8–16.</p>
+        <p>Tôi nhận thấy các bạn trẻ ngày nay ngày càng yêu thích những giai điệu hiện đại như EDM, với tiết tấu sôi động và bắt tai. Tuy nhiên, không phải lúc nào nội dung âm nhạc các bạn tiếp cận cũng phù hợp với độ tuổi. Nhiều bạn đang nghe những ca khúc vốn được viết cho người trưởng thành, xoay quanh tình yêu, chia tay, những mối quan hệ phức tạp, thậm chí cả bạo lực.</p>
+        <p>Tôi tin rằng trẻ em và thanh thiếu niên xứng đáng có một thế giới âm nhạc riêng – nơi các bạn vẫn được thưởng thức những giai điệu hiện đại, cuốn hút, nhưng đồng thời được truyền cảm hứng từ những điều tích cực và tốt đẹp.</p>
+        <p>Thông qua âm nhạc và lời ca, tôi muốn đưa các bạn đến gần hơn với thế giới rộng lớn ngoài kia: vẻ đẹp của thiên nhiên, cây cỏ, muôn loài, những điều kỳ diệu trong cuộc sống và tình yêu thương dành cho mọi sự sống.</p>
+        <p>Tôi hy vọng mỗi bài hát không chỉ là một giai điệu vui tai, mà còn là một hạt mầm nhỏ gieo vào tâm hồn các bạn sự tò mò, lòng trắc ẩn, sự tử tế và tình yêu thương vạn vật.</p>
+        <p class="music-vision-highlight">Bởi tôi tin rằng, âm nhạc không chỉ để lắng nghe, mà còn có thể giúp chúng ta học cách yêu thương thế giới nhiều hơn.</p>
+      `
+    },
+    process: {
+      title: 'Music Production – Creative Process',
+      switchLabel: '✦ My Vision',
+      switchTarget: 'vision',
+      bodyHtml: `
+        <p>Quy trình sáng tạo âm nhạc của tôi kết hợp giữa ý tưởng cá nhân và các công cụ AI hỗ trợ.</p>
+        <div class="music-vision-step-title">1. Lyrics &amp; Storytelling – Sáng tạo lời bài hát</div>
+        <p>Tôi sử dụng AI để phát triển khung sườn và bản nháp lời bài hát ban đầu. Sau đó, tôi trực tiếp biên tập, điều chỉnh và viết lại để nội dung phù hợp với thông điệp, ý tưởng cũng như cảm xúc mà tôi muốn truyền tải. Tôi mong muốn mỗi bài hát không chỉ có giai điệu hấp dẫn mà còn mang một câu chuyện và giá trị riêng.</p>
+        <div class="music-vision-step-title">2. AI Music Generation – Phát triển giai điệu</div>
+        <p>Tôi sử dụng Suno AI để phát triển ý tưởng âm nhạc và tạo các bản demo ban đầu, thử nghiệm nhiều phong cách, tiết tấu và màu sắc âm thanh khác nhau.</p>
+        <div class="music-vision-step-title">3. Audio Editing &amp; Arrangement – Xử lý và hoàn thiện bản phối</div>
+        <p>Tôi sử dụng BandLab để tách các lớp âm thanh (Stem Separation), phối ghép, chỉnh sửa và sắp xếp lại các thành phần âm nhạc. Qua đó, tôi xây dựng thêm nhiều tầng giai điệu, nhịp điệu và kết cấu âm thanh, giúp bản nhạc trở nên phong phú và sống động hơn.</p>
+        <p class="music-vision-highlight">Tôi xem AI là một công cụ hỗ trợ mở rộng khả năng sáng tạo, chứ không thay thế vai trò của người sáng tạo. Ý tưởng, thông điệp, cảm xúc và những lựa chọn cuối cùng trong mỗi sản phẩm vẫn xuất phát từ định hướng cá nhân của tôi.</p>
+      `
+    }
+  };
+
+  function renderVisionBoxHtml() {
+    const data = MUSIC_DESCRIPTIONS[activeVisionTab] || MUSIC_DESCRIPTIONS.vision;
+    return `
+      <div class="music-vision-header">
+        <div class="music-vision-heading-group">
+          <h3 class="music-vision-title">${data.title}</h3>
+          <button type="button" class="music-vision-switch-btn" id="visionSwitchBtn" title="Chuyển sang ${data.switchTarget === 'process' ? 'Quy trình sáng tạo' : 'My Vision'}">${data.switchLabel} →</button>
+        </div>
+        <button type="button" class="music-vision-toggle-btn" id="visionToggleBtn" aria-expanded="${!isVisionCollapsed}">
+          ${isVisionCollapsed ? 'Mở rộng ▼' : 'Thu gọn ▲'}
+        </button>
+      </div>
+      <div class="music-vision-body">${data.bodyHtml}</div>
+    `;
+  }
+
+  function bindVisionControls() {
+    const box = document.getElementById('musicVisionBox');
+    const switchBtn = document.getElementById('visionSwitchBtn');
+    const toggleBtn = document.getElementById('visionToggleBtn');
+    if (!box) return;
+    if (switchBtn) {
+      switchBtn.addEventListener('click', () => {
+        const current = MUSIC_DESCRIPTIONS[activeVisionTab] || MUSIC_DESCRIPTIONS.vision;
+        activeVisionTab = current.switchTarget;
+        isVisionCollapsed = false;
+        box.classList.remove('collapsed');
+        box.innerHTML = renderVisionBoxHtml();
+        bindVisionControls();
+      });
+    }
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', () => {
+        isVisionCollapsed = !isVisionCollapsed;
+        box.classList.toggle('collapsed', isVisionCollapsed);
+        toggleBtn.setAttribute('aria-expanded', String(!isVisionCollapsed));
+        toggleBtn.textContent = isVisionCollapsed ? 'Mở rộng ▼' : 'Thu gọn ▲';
+      });
+    }
+  }
   const loadedFeeds = {};
   const unlockedTabs = new Set();
 
@@ -703,14 +777,8 @@ hotspots.forEach(zone => {
          </div>`;
 
     modalBody.innerHTML = `
-      <div class="music-vision">
-        <h3 class="music-vision-title">My Vision – A New World of Music for Kids &amp; Teens</h3>
-        <p>Tôi mong muốn xây dựng một thư viện âm nhạc mới dành cho trẻ em và thanh thiếu niên, đặc biệt là lứa tuổi từ 8–16.</p>
-        <p>Tôi nhận thấy các bạn trẻ ngày nay ngày càng yêu thích những giai điệu hiện đại như EDM, với tiết tấu sôi động và bắt tai. Tuy nhiên, không phải lúc nào nội dung âm nhạc các bạn tiếp cận cũng phù hợp với độ tuổi. Nhiều bạn đang nghe những ca khúc vốn được viết cho người trưởng thành, xoay quanh tình yêu, chia tay, những mối quan hệ phức tạp, thậm chí cả bạo lực.</p>
-        <p>Tôi tin rằng trẻ em và thanh thiếu niên xứng đáng có một thế giới âm nhạc riêng – nơi các bạn vẫn được thưởng thức những giai điệu hiện đại, cuốn hút, nhưng đồng thời được truyền cảm hứng từ những điều tích cực và tốt đẹp.</p>
-        <p>Thông qua âm nhạc và lời ca, tôi muốn đưa các bạn đến gần hơn với thế giới rộng lớn ngoài kia: vẻ đẹp của thiên nhiên, cây cỏ, muôn loài, những điều kỳ diệu trong cuộc sống và tình yêu thương dành cho mọi sự sống.</p>
-        <p>Tôi hy vọng mỗi bài hát không chỉ là một giai điệu vui tai, mà còn là một hạt mầm nhỏ gieo vào tâm hồn các bạn sự tò mò, lòng trắc ẩn, sự tử tế và tình yêu thương vạn vật.</p>
-        <p>Bởi tôi tin rằng, âm nhạc không chỉ để lắng nghe, mà còn có thể giúp chúng ta học cách yêu thương thế giới nhiều hơn.</p>
+      <div class="music-vision ${isVisionCollapsed ? 'collapsed' : ''}" id="musicVisionBox">
+        ${renderVisionBoxHtml()}
       </div>
       <div class="cinema-stage">
         <div class="stage-player-box">${playerHtml}</div>
@@ -729,6 +797,8 @@ hotspots.forEach(zone => {
           `).join('')}
         </div>
       </div>`;
+
+    bindVisionControls();
 
     modalBody.querySelectorAll('.track-item').forEach(btn => {
       btn.addEventListener('click', () => {

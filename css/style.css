@@ -1096,11 +1096,24 @@ body {
 /* Cinema Stage (YouTube Music Videos) */
 .music-vision {
   margin-bottom: 16px;
-  padding: 14px 18px;
+  padding: 12px 16px;
   border-radius: 12px;
   border: 1px solid rgba(130, 235, 255, 0.22);
   background: linear-gradient(135deg, rgba(16, 44, 78, 0.55), rgba(6, 18, 36, 0.65));
   color: rgba(230, 247, 255, 0.9);
+}
+.music-vision-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.music-vision-heading-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 .music-vision-title {
   font-family: 'CormorantGaramondItalicCustom', 'Cormorant Garamond', serif;
@@ -1108,16 +1121,51 @@ body {
   font-size: 20px;
   font-weight: 600;
   color: #9beeff;
-  margin-bottom: 8px;
+  margin: 0;
   letter-spacing: 0.2px;
 }
-.music-vision p {
+.music-vision-switch-btn,
+.music-vision-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(130, 235, 255, 0.3);
+  background: rgba(18, 52, 92, 0.55);
+  color: #bfefff;
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+.music-vision-switch-btn:hover,
+.music-vision-toggle-btn:hover {
+  background: rgba(42, 118, 185, 0.45);
+  border-color: rgba(155, 238, 255, 0.65);
+  color: #ffffff;
+}
+.music-vision-body {
+  margin-top: 10px;
+}
+.music-vision.collapsed .music-vision-body {
+  display: none;
+}
+.music-vision-body p {
   font-size: 13.5px;
   line-height: 1.55;
   margin-bottom: 6px;
   color: rgba(226, 245, 255, 0.86);
 }
-.music-vision p:last-child {
+.music-vision-step-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #9beeff;
+  margin-top: 8px;
+  margin-bottom: 3px;
+}
+.music-vision-body p.music-vision-highlight {
+  margin-top: 8px;
   margin-bottom: 0;
   color: #ffffff;
   font-weight: 600;
@@ -1127,24 +1175,22 @@ body {
   display: grid;
   grid-template-columns: 1fr 210px;
   gap: 18px;
-  min-height: 360px;
-  align-items: stretch;
+  align-items: start;
 }
 @media (max-width: 820px) {
   .cinema-stage {
     grid-template-columns: 1fr;
-    grid-template-rows: 1fr auto;
+    grid-template-rows: auto auto;
   }
 }
 .stage-player-box {
   position: relative;
   width: 100%;
-  height: 100%;
-  min-height: 220px;
+  aspect-ratio: 16 / 9;
   border-radius: 14px;
   overflow: hidden;
   border: 1px solid rgba(130, 235, 255, 0.28);
-  background: radial-gradient(circle at center, rgba(24, 65, 115, 0.45), rgba(4, 10, 22, 0.95));
+  background: #040a16;
   box-shadow: 0 0 36px rgba(35, 165, 255, 0.2);
   display: flex;
   align-items: center;
@@ -1153,6 +1199,7 @@ body {
 .stage-player-box iframe {
   width: 100%;
   height: 100%;
+  display: block;
   border: 0;
 }
 .stage-placeholder {
