@@ -942,3 +942,37 @@ hotspots.forEach(zone => {
     }
   });
 })();
+// Gợi ý chạm ngẫu nhiên luân phiên trên mobile (không có khoảng nghỉ trống)
+(function initMobileRandomHints() {
+  const hintTargets = [
+    { el: document.getElementById('Cay_brochure'), cls: 'mob-hint-glow-solid' },
+    { el: document.getElementById('Hoa-nam-2'), cls: 'mob-hint-glow-layer' },
+    { el: document.getElementById('Cay_2'), cls: 'mob-hint-glow-layer' },
+    { el: document.getElementById('ke_2'), cls: 'mob-hint-glow-layer' },
+    { el: document.querySelector('.character-container .layer-ao'), cls: 'mob-hint-glow-solid' },
+    { el: document.getElementById('global'), cls: 'mob-hint-glow-solid' }
+  ].filter(item => item.el);
+
+  let lastIndices = new Set();
+
+  function pulseNextMobileHints() {
+    hintTargets.forEach(item => item.el.classList.remove(item.cls));
+    if (!isMobileWalk() || hintTargets.length === 0) {
+      lastIndices.clear();
+      return;
+    }
+    const pool = hintTargets.map((_, idx) => idx).filter(idx => !lastIndices.has(idx));
+    const candidates = pool.length >= 2 ? pool : hintTargets.map((_, idx) => idx);
+    const shuffled = candidates.sort(() => 0.5 - Math.random());
+    const pickCount = Math.random() < 0.5 ? 1 : 2;
+    const picked = shuffled.slice(0, pickCount);
+    lastIndices = new Set(picked);
+    picked.forEach(idx => {
+      const target = hintTargets[idx];
+      target.el.classList.add(target.cls);
+    });
+  }
+
+  pulseNextMobileHints();
+  setInterval(pulseNextMobileHints, 1700);
+})();

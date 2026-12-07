@@ -677,42 +677,23 @@ body {
     will-change: transform;
   }
 
-  /* Gợi ý bấm trên mobile: nháy sáng tím xanh nhẹ (~10%) định kỳ cho các vật thể tương tác */
-  @keyframes mobHintGlowLayer {
-    0%, 72%, 100% {
-      opacity: 0;
-      filter: none;
-    }
-    86% {
-      opacity: 0.28;
-      filter: drop-shadow(0 0 8px rgba(92, 197, 246, 0.35)) drop-shadow(0 0 18px rgba(138, 43, 226, 0.35));
-    }
-  }
-  @keyframes mobHintGlowBrochure {
-    0%, 72%, 100% {
-      filter: none;
-    }
-    86% {
-      filter: brightness(1.06) drop-shadow(0 0 6px rgba(92, 197, 246, 0.25)) drop-shadow(0 0 14px rgba(138, 43, 226, 0.25));
-    }
-  }
-  #Cay_brochure {
-    animation: mobHintGlowBrochure 5.6s ease-in-out infinite 0.6s;
-  }
-  #Hoa-nam-2:not(.active) {
-    animation: mobHintGlowLayer 5.6s ease-in-out infinite 2.0s;
-  }
-  #Cay_2:not(.active) {
-    animation: mobHintGlowLayer 5.6s ease-in-out infinite 3.4s;
-  }
-  #ke_2:not(.active) {
-    animation: mobHintGlowLayer 5.6s ease-in-out infinite 4.6s;
-  }
-  .character-container .layer-ao {
-    animation: waveDress 4.5s ease-in-out infinite, mobHintGlowBrochure 5.6s ease-in-out infinite 1.3s;
-  }
+  /* Gợi ý bấm trên mobile: nháy sáng tím xanh ngẫu nhiên luân phiên (tăng +10% độ sáng) */
+  #Cay_brochure,
+  .character-container .layer-ao,
   #global {
-    animation: pulseGlobal 3.5s ease-in-out infinite, mobHintGlowBrochure 5.6s ease-in-out infinite 2.7s;
+    transition: opacity 0.4s ease-in-out, filter 0.75s ease-in-out;
+  }
+  #Hoa-nam-2,
+  #Cay_2,
+  #ke_2 {
+    transition: opacity 0.75s ease-in-out, filter 0.75s ease-in-out;
+  }
+  .mob-hint-glow-layer:not(.active) {
+    opacity: 0.42 !important;
+    filter: brightness(1.12) drop-shadow(0 0 10px rgba(92, 197, 246, 0.52)) drop-shadow(0 0 22px rgba(138, 43, 226, 0.52)) !important;
+  }
+  .mob-hint-glow-solid {
+    filter: brightness(1.16) drop-shadow(0 0 8px rgba(92, 197, 246, 0.45)) drop-shadow(0 0 18px rgba(138, 43, 226, 0.45)) !important;
   }
 
   /* Câu thơ trên mob: đưa lên phía trên và cố định theo màn hình thực (dvh) khi kéo trái/phải */
