@@ -174,7 +174,7 @@ function updateMobileWalk() {
   if (cay2) cay2.style.transform = `translate3d(${progress * -35}px, 0, 0)`;
 
   // Bản MOB: Khi kéo hết sang phải, đặt mặt và tay cầm quả cầu của cô gái vào đúng khoảng trống giữa 2 cây
-  const targetViewportRight = window.innerWidth * 0.66;
+  const targetViewportRight = window.innerWidth * 0.65;
   const maxLadyFollowX = Math.max(0, maxScroll + targetViewportRight - (cachedLadyBaseLeft + cachedLadyWidth));
   const ladyFollowX = ratio * maxLadyFollowX;
   container.style.transform = `translate3d(${ladyFollowX}px, 0, 0)`;
@@ -659,6 +659,21 @@ hotspots.forEach(zone => {
     });
     el.addEventListener('click', (e) => {
       e.stopPropagation();
+      // Trên mobile, ưu tiên bắt chạm vào quả cầu (#global) ngay cả khi đang nằm gần vùng cây #zone-3
+      const globalEl = document.getElementById('global');
+      if (isMobileWalk() && globalEl && el !== globalEl) {
+        const gr = globalEl.getBoundingClientRect();
+        const pad = 14;
+        if (
+          e.clientX >= gr.left - pad &&
+          e.clientX <= gr.right + pad &&
+          e.clientY >= gr.top - pad &&
+          e.clientY <= gr.bottom + pad
+        ) {
+          openAmberConfirm();
+          return;
+        }
+      }
       const action = el.getAttribute('data-action');
       if (action === 'gallery') {
         openGallery(el.getAttribute('data-category'));

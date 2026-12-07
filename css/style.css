@@ -664,8 +664,8 @@ body {
     width: clamp(53.76vw, 54.4vh, 608px);
     width: clamp(53.76vw, 54.4dvh, 608px);
     max-width: none;
-    left: calc(83vw - 39vh);
-    left: calc(83vw - 39dvh);
+    left: calc(85vw - clamp(53.76vw, 54.4vh, 608px));
+    left: calc(85vw - clamp(53.76vw, 54.4dvh, 608px));
     bottom: 0%;
     filter: none !important;
   }
@@ -741,7 +741,7 @@ body {
    ========================================= */
 @media (min-width: 901px) and (orientation: landscape) {
   .character-container {
-    left: min(5vw, calc(85vw - min(39%, 680px)));
+    left: min(5%, calc(85vw - 680px));
   }
   #la_1 {
     object-fit: contain;
