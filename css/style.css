@@ -1112,7 +1112,9 @@ body {
 .music-vision-actions {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 8px;
+  margin-left: auto;
   flex-wrap: wrap;
 }
 .music-vision-title {
@@ -1142,10 +1144,12 @@ body {
   transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
 }
 .music-vision-switch-btn {
-  min-width: 136px;
+  width: auto;
+  padding: 4px 10px;
 }
 .music-vision-toggle-btn {
-  min-width: 102px;
+  min-width: 90px;
+  padding: 4px 6px;
 }
 .music-vision-switch-btn:hover,
 .music-vision-toggle-btn:hover,
