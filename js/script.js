@@ -557,8 +557,9 @@ hotspots.forEach(zone => {
       <div class="music-vision-header">
         <h3 class="music-vision-title">${data.title}</h3>
         <div class="music-vision-actions">
-          <button type="button" class="music-vision-switch-btn ${activeVisionTab === 'vision' ? 'active' : ''}" data-vision-tab="vision">✦ My Vision</button>
-          <button type="button" class="music-vision-switch-btn ${activeVisionTab === 'process' ? 'active' : ''}" data-vision-tab="process">⚙ Creative Process</button>
+          <button type="button" class="music-vision-switch-btn" data-vision-tab="${data.switchTarget}">
+            ${data.switchTarget === 'process' ? '⚙ Creative Process' : '✦ My Vision'}
+          </button>
           <button type="button" class="music-vision-toggle-btn" id="visionToggleBtn" aria-expanded="${!isVisionCollapsed}">
             ${isVisionCollapsed ? 'Mở rộng ▼' : 'Thu gọn ▲'}
           </button>

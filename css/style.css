@@ -1128,6 +1128,7 @@ body {
 .music-vision-toggle-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 5px;
   padding: 4px 10px;
   border-radius: 999px;
@@ -1136,8 +1137,15 @@ body {
   color: #bfefff;
   font-size: 12px;
   font-family: inherit;
+  white-space: nowrap;
   cursor: pointer;
   transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+.music-vision-switch-btn {
+  min-width: 136px;
+}
+.music-vision-toggle-btn {
+  min-width: 102px;
 }
 .music-vision-switch-btn:hover,
 .music-vision-toggle-btn:hover,
