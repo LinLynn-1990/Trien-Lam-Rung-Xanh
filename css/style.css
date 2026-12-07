@@ -1109,10 +1109,10 @@ body {
   gap: 10px;
   flex-wrap: wrap;
 }
-.music-vision-heading-group {
+.music-vision-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 .music-vision-title {
@@ -1140,9 +1140,10 @@ body {
   transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
 }
 .music-vision-switch-btn:hover,
-.music-vision-toggle-btn:hover {
-  background: rgba(42, 118, 185, 0.45);
-  border-color: rgba(155, 238, 255, 0.65);
+.music-vision-toggle-btn:hover,
+.music-vision-switch-btn.active {
+  background: rgba(42, 118, 185, 0.48);
+  border-color: rgba(155, 238, 255, 0.72);
   color: #ffffff;
 }
 .music-vision-body {

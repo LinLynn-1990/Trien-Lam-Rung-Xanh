@@ -518,6 +518,7 @@ hotspots.forEach(zone => {
   let activeTrackIdx = 0;
   let activeVisionTab = 'vision';
   let isVisionCollapsed = false;
+  let hasVisitedMusic = false;
 
   const MUSIC_DESCRIPTIONS = {
     vision: {
@@ -554,13 +555,14 @@ hotspots.forEach(zone => {
     const data = MUSIC_DESCRIPTIONS[activeVisionTab] || MUSIC_DESCRIPTIONS.vision;
     return `
       <div class="music-vision-header">
-        <div class="music-vision-heading-group">
-          <h3 class="music-vision-title">${data.title}</h3>
-          <button type="button" class="music-vision-switch-btn" id="visionSwitchBtn" title="Chuyển sang ${data.switchTarget === 'process' ? 'Quy trình sáng tạo' : 'My Vision'}">${data.switchLabel} →</button>
+        <h3 class="music-vision-title">${data.title}</h3>
+        <div class="music-vision-actions">
+          <button type="button" class="music-vision-switch-btn ${activeVisionTab === 'vision' ? 'active' : ''}" data-vision-tab="vision">✦ My Vision</button>
+          <button type="button" class="music-vision-switch-btn ${activeVisionTab === 'process' ? 'active' : ''}" data-vision-tab="process">⚙ Creative Process</button>
+          <button type="button" class="music-vision-toggle-btn" id="visionToggleBtn" aria-expanded="${!isVisionCollapsed}">
+            ${isVisionCollapsed ? 'Mở rộng ▼' : 'Thu gọn ▲'}
+          </button>
         </div>
-        <button type="button" class="music-vision-toggle-btn" id="visionToggleBtn" aria-expanded="${!isVisionCollapsed}">
-          ${isVisionCollapsed ? 'Mở rộng ▼' : 'Thu gọn ▲'}
-        </button>
       </div>
       <div class="music-vision-body">${data.bodyHtml}</div>
     `;
@@ -568,19 +570,17 @@ hotspots.forEach(zone => {
 
   function bindVisionControls() {
     const box = document.getElementById('musicVisionBox');
-    const switchBtn = document.getElementById('visionSwitchBtn');
     const toggleBtn = document.getElementById('visionToggleBtn');
     if (!box) return;
-    if (switchBtn) {
-      switchBtn.addEventListener('click', () => {
-        const current = MUSIC_DESCRIPTIONS[activeVisionTab] || MUSIC_DESCRIPTIONS.vision;
-        activeVisionTab = current.switchTarget;
+    box.querySelectorAll('[data-vision-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeVisionTab = btn.getAttribute('data-vision-tab');
         isVisionCollapsed = false;
         box.classList.remove('collapsed');
         box.innerHTML = renderVisionBoxHtml();
         bindVisionControls();
       });
-    }
+    });
     if (toggleBtn) {
       toggleBtn.addEventListener('click', () => {
         isVisionCollapsed = !isVisionCollapsed;
@@ -809,6 +809,12 @@ hotspots.forEach(zone => {
   }
 
   function openMusic() {
+    if (!hasVisitedMusic) {
+      isVisionCollapsed = false;
+      hasVisitedMusic = true;
+    } else {
+      isVisionCollapsed = true;
+    }
     setActiveTab('music');
     modalTitle.textContent = 'YouTube Music Videos';
     modalSubtitle.textContent = 'Sân khấu âm nhạc trong rừng';
