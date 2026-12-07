@@ -485,11 +485,12 @@ hotspots.forEach(zone => {
     }
   };
 
-  // Danh sách Video nhạc YouTube (để trống sẵn sàng gắn link khi bạn gửi)
+  // Danh sách Video nhạc YouTube
   const MUSIC_TRACKS = [
-    { title: 'Video nhạc 01', desc: 'Chờ gắn link YouTube', youtubeId: '' },
-    { title: 'Video nhạc 02', desc: 'Chờ gắn link YouTube', youtubeId: '' },
-    { title: 'Video nhạc 03', desc: 'Chờ gắn link YouTube', youtubeId: '' }
+    { title: 'Bé Cún Ngoan', desc: 'Tuổi Thơ Diệu Kỳ • Remix', youtubeId: 'h3iwMaD6hbY' },
+    { title: 'Sắc Thu Dịu Dàng', desc: 'Khám Phá Tuổi Teen Vui Tươi • Lofi/Chillout', youtubeId: 'imppBH6oxV0' },
+    { title: 'Mùa Hạ Xanh Tươi', desc: 'Tuổi Thơ Diệu Kỳ • EDM', youtubeId: '1LC2iddbDkc' },
+    { title: 'Thỏ Con Đáng Yêu', desc: 'Tuổi Thơ Diệu Kỳ • Remake', youtubeId: 'LTHf8uIsg5M' }
   ];
 
   const tooltip = document.getElementById('zoneTooltip');
@@ -702,6 +703,15 @@ hotspots.forEach(zone => {
          </div>`;
 
     modalBody.innerHTML = `
+      <div class="music-vision">
+        <h3 class="music-vision-title">My Vision – A New World of Music for Kids &amp; Teens</h3>
+        <p>Tôi mong muốn xây dựng một thư viện âm nhạc mới dành cho trẻ em và thanh thiếu niên, đặc biệt là lứa tuổi từ 8–16.</p>
+        <p>Tôi nhận thấy các bạn trẻ ngày nay ngày càng yêu thích những giai điệu hiện đại như EDM, với tiết tấu sôi động và bắt tai. Tuy nhiên, không phải lúc nào nội dung âm nhạc các bạn tiếp cận cũng phù hợp với độ tuổi. Nhiều bạn đang nghe những ca khúc vốn được viết cho người trưởng thành, xoay quanh tình yêu, chia tay, những mối quan hệ phức tạp, thậm chí cả bạo lực.</p>
+        <p>Tôi tin rằng trẻ em và thanh thiếu niên xứng đáng có một thế giới âm nhạc riêng – nơi các bạn vẫn được thưởng thức những giai điệu hiện đại, cuốn hút, nhưng đồng thời được truyền cảm hứng từ những điều tích cực và tốt đẹp.</p>
+        <p>Thông qua âm nhạc và lời ca, tôi muốn đưa các bạn đến gần hơn với thế giới rộng lớn ngoài kia: vẻ đẹp của thiên nhiên, cây cỏ, muôn loài, những điều kỳ diệu trong cuộc sống và tình yêu thương dành cho mọi sự sống.</p>
+        <p>Tôi hy vọng mỗi bài hát không chỉ là một giai điệu vui tai, mà còn là một hạt mầm nhỏ gieo vào tâm hồn các bạn sự tò mò, lòng trắc ẩn, sự tử tế và tình yêu thương vạn vật.</p>
+        <p>Bởi tôi tin rằng, âm nhạc không chỉ để lắng nghe, mà còn có thể giúp chúng ta học cách yêu thương thế giới nhiều hơn.</p>
+      </div>
       <div class="cinema-stage">
         <div class="stage-player-box">${playerHtml}</div>
         <div class="tracklist">
