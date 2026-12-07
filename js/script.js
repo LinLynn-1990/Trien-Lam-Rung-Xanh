@@ -147,9 +147,20 @@ function refreshPanCursor() {
 const viewport = document.getElementById('sceneViewport');
 
 let walkRafId = 0;
+let cachedLadyBaseLeft = 0;
+let cachedLadyWidth = 0;
+
+function cacheMobileLadyMetrics() {
+  if (!container) return;
+  cachedLadyBaseLeft = container.offsetLeft;
+  cachedLadyWidth = container.offsetWidth;
+}
+
 function updateMobileWalk() {
   walkRafId = 0;
   if (!isMobileWalk() || !viewport) return;
+  if (!cachedLadyWidth) cacheMobileLadyMetrics();
+
   const scrollX = viewport.scrollLeft;
   const maxScroll = viewport.scrollWidth - viewport.clientWidth;
   if (maxScroll <= 0) return;
@@ -162,8 +173,10 @@ function updateMobileWalk() {
   if (front1) front1.style.transform = `translate3d(${progress * -35}px, 0, 0)`;
   if (cay2) cay2.style.transform = `translate3d(${progress * -35}px, 0, 0)`;
 
-  // Bản MOB: Khi kéo hết sang trái giữ nguyên vị trí đầu; kéo hết sang phải dừng đúng khoảng trống giữa 2 cây
-  const ladyFollowX = ratio * (Math.max(0, maxScroll - window.innerWidth * 0.73) + 22);
+  // Bản MOB: Khi kéo hết sang phải, đặt mặt và tay cầm quả cầu của cô gái vào đúng khoảng trống giữa 2 cây
+  const targetViewportRight = window.innerWidth * 0.66;
+  const maxLadyFollowX = Math.max(0, maxScroll + targetViewportRight - (cachedLadyBaseLeft + cachedLadyWidth));
+  const ladyFollowX = ratio * maxLadyFollowX;
   container.style.transform = `translate3d(${ladyFollowX}px, 0, 0)`;
 }
 
@@ -212,6 +225,7 @@ window.addEventListener('resize', () => {
     if (cay2) cay2.style.transform = '';
     container.style.transform = '';
   } else {
+    cacheMobileLadyMetrics();
     updateMobileWalk();
   }
 });
@@ -220,6 +234,7 @@ window.addEventListener('resize', () => {
 window.addEventListener('load', () => {
   refreshPanCursor();
   if (isMobileWalk() && viewport) {
+    cacheMobileLadyMetrics();
     viewport.scrollLeft = 0;
     updateMobileWalk();
   } else if (container) {
@@ -650,9 +665,42 @@ hotspots.forEach(zone => {
       } else if (action === 'music') {
         openMusic();
       } else if (action === 'profile') {
-        window.open(PROFILE_URL, '_blank', 'noopener');
+        if (isMobileWalk()) {
+          openAmberConfirm();
+        } else {
+          window.open(PROFILE_URL, '_blank', 'noopener');
+        }
       }
     });
+  }
+
+  let amberConfirmEl = null;
+  function openAmberConfirm() {
+    if (!amberConfirmEl) {
+      amberConfirmEl = document.createElement('div');
+      amberConfirmEl.className = 'amber-confirm-backdrop';
+      amberConfirmEl.innerHTML = `
+        <div class="amber-confirm-box" role="dialog" aria-modal="true" aria-label="Xác nhận về Amber">
+          <div class="amber-confirm-title">Bạn muốn về Amber?</div>
+          <div class="amber-confirm-actions">
+            <button type="button" class="amber-confirm-btn yes" id="amberConfirmYes">Uh!</button>
+            <button type="button" class="amber-confirm-btn no" id="amberConfirmNo">Chưa</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(amberConfirmEl);
+      amberConfirmEl.querySelector('#amberConfirmYes').addEventListener('click', () => {
+        amberConfirmEl.classList.remove('open');
+        window.open(PROFILE_URL, '_blank', 'noopener');
+      });
+      amberConfirmEl.querySelector('#amberConfirmNo').addEventListener('click', () => {
+        amberConfirmEl.classList.remove('open');
+      });
+      amberConfirmEl.addEventListener('click', (e) => {
+        if (e.target === amberConfirmEl) amberConfirmEl.classList.remove('open');
+      });
+    }
+    amberConfirmEl.classList.add('open');
   }
 
   document.querySelectorAll('.hotspot[data-action]').forEach(bindInteractiveZone);

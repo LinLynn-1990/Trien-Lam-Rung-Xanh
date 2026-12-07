@@ -677,6 +677,44 @@ body {
     will-change: transform;
   }
 
+  /* Gợi ý bấm trên mobile: nháy sáng tím xanh nhẹ (~10%) định kỳ cho các vật thể tương tác */
+  @keyframes mobHintGlowLayer {
+    0%, 72%, 100% {
+      opacity: 0;
+      filter: none;
+    }
+    86% {
+      opacity: 0.28;
+      filter: drop-shadow(0 0 8px rgba(92, 197, 246, 0.35)) drop-shadow(0 0 18px rgba(138, 43, 226, 0.35));
+    }
+  }
+  @keyframes mobHintGlowBrochure {
+    0%, 72%, 100% {
+      filter: none;
+    }
+    86% {
+      filter: brightness(1.06) drop-shadow(0 0 6px rgba(92, 197, 246, 0.25)) drop-shadow(0 0 14px rgba(138, 43, 226, 0.25));
+    }
+  }
+  #Cay_brochure {
+    animation: mobHintGlowBrochure 5.6s ease-in-out infinite 0.6s;
+  }
+  #Hoa-nam-2:not(.active) {
+    animation: mobHintGlowLayer 5.6s ease-in-out infinite 2.0s;
+  }
+  #Cay_2:not(.active) {
+    animation: mobHintGlowLayer 5.6s ease-in-out infinite 3.4s;
+  }
+  #ke_2:not(.active) {
+    animation: mobHintGlowLayer 5.6s ease-in-out infinite 4.6s;
+  }
+  .character-container .layer-ao {
+    animation: waveDress 4.5s ease-in-out infinite, mobHintGlowBrochure 5.6s ease-in-out infinite 1.3s;
+  }
+  #global {
+    animation: pulseGlobal 3.5s ease-in-out infinite, mobHintGlowBrochure 5.6s ease-in-out infinite 2.7s;
+  }
+
   /* Câu thơ trên mob: đưa lên phía trên và cố định theo màn hình thực (dvh) khi kéo trái/phải */
   .forest-quote {
     position: fixed;
@@ -702,6 +740,9 @@ body {
    RESPONSIVE DEK: GIỮ CỤM KỆ, LÁ, HOA NẤM TRONG KHUNG HÌNH
    ========================================= */
 @media (min-width: 901px) and (orientation: landscape) {
+  .character-container {
+    left: min(5vw, calc(85vw - min(39%, 680px)));
+  }
   #la_1 {
     object-fit: contain;
     object-position: top center;
@@ -1376,4 +1417,66 @@ body {
 }
 .spotlight-nav:hover {
   background: rgba(56, 248, 239, 0.2);
+}
+/* Mini pop-up xác nhận về Amber trên mobile */
+.amber-confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(3, 8, 18, 0.58);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.amber-confirm-backdrop.open {
+  display: flex;
+}
+.amber-confirm-box {
+  width: min(320px, 88vw);
+  padding: 22px 20px 18px;
+  border-radius: 16px;
+  border: 1px solid rgba(130, 235, 255, 0.32);
+  background: linear-gradient(155deg, rgba(16, 44, 78, 0.92), rgba(5, 14, 28, 0.96));
+  box-shadow: 0 12px 38px rgba(0, 0, 0, 0.55), 0 0 28px rgba(56, 248, 239, 0.16);
+  text-align: center;
+  color: #eafaff;
+}
+.amber-confirm-title {
+  font-family: 'CormorantGaramondItalicCustom', 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 24px;
+  font-weight: 600;
+  color: #9beeff;
+  margin-bottom: 16px;
+}
+.amber-confirm-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+.amber-confirm-btn {
+  min-width: 96px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+}
+.amber-confirm-btn.yes {
+  border: 1px solid rgba(130, 235, 255, 0.7);
+  background: linear-gradient(135deg, rgba(46, 165, 225, 0.85), rgba(102, 72, 220, 0.85));
+  color: #ffffff;
+}
+.amber-confirm-btn.no {
+  border: 1px solid rgba(130, 235, 255, 0.28);
+  background: rgba(255, 255, 255, 0.06);
+  color: #bfefff;
+}
+.amber-confirm-btn:active {
+  transform: scale(0.96);
 }
