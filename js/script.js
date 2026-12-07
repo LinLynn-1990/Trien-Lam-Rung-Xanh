@@ -76,7 +76,8 @@ if (fireflyContainer && charContainerForFirefly) {
     clusterDiv.style.opacity = '0';
     clusterDiv.style.transition = 'opacity 1.5s ease-in-out';
 
-    for (let i = 0; i < 10; i++) {
+    const fireflyPerCluster = (window.innerWidth <= 900 || window.innerHeight > window.innerWidth) ? 5 : 10;
+    for (let i = 0; i < fireflyPerCluster; i++) {
       const firefly = document.createElement('div');
       firefly.classList.add('firefly');
 
@@ -140,17 +141,14 @@ function refreshPanCursor() {
   viewport.classList.toggle('can-pan', canPanHorizontal());
 }
 
-// 1. Bản DEK: giữ nguyên hiệu ứng parallax theo chuột
-document.addEventListener('mousemove', (e) => {
-  if (isMobileWalk()) return;
-  const x = (e.clientX / window.innerWidth - 0.5) * 15;
-  container.style.transform = `translateX(${x}px)`;
-});
+// 1. Bản DEK: giữ cố định vị trí cô gái, không di chuyển theo chuột
 
 // 2. Bản MOB: Parallax chiều sâu + Lady đi theo khi kéo sang phải (nằm sau Front-1 & Cay_2)
 const viewport = document.getElementById('sceneViewport');
 
+let walkRafId = 0;
 function updateMobileWalk() {
+  walkRafId = 0;
   if (!isMobileWalk() || !viewport) return;
   const scrollX = viewport.scrollLeft;
   const maxScroll = viewport.scrollWidth - viewport.clientWidth;
@@ -159,19 +157,22 @@ function updateMobileWalk() {
   const ratio = scrollX / maxScroll;
   const progress = ratio - 0.5;
 
-  if (back2) back2.style.transform = `translateX(${progress * 40}px)`;
-  if (back1) back1.style.transform = `translateX(${progress * 20}px)`;
-  if (front1) front1.style.transform = `translateX(${progress * -35}px)`;
-  if (cay2) cay2.style.transform = `translateX(${progress * -35}px)`;
+  if (back2) back2.style.transform = `translate3d(${progress * 40}px, 0, 0)`;
+  if (back1) back1.style.transform = `translate3d(${progress * 20}px, 0, 0)`;
+  if (front1) front1.style.transform = `translate3d(${progress * -35}px, 0, 0)`;
+  if (cay2) cay2.style.transform = `translate3d(${progress * -35}px, 0, 0)`;
 
   // Bản MOB: Khi kéo hết sang trái giữ nguyên vị trí đầu; kéo hết sang phải dừng đúng khoảng trống giữa 2 cây
-  if (typeof syncRightOverlay === 'function') syncRightOverlay();
   const ladyFollowX = ratio * (Math.max(0, maxScroll - window.innerWidth * 0.73) + 22);
-  container.style.transform = `translateX(${ladyFollowX}px)`;
+  container.style.transform = `translate3d(${ladyFollowX}px, 0, 0)`;
 }
 
 if (viewport) {
-  viewport.addEventListener('scroll', updateMobileWalk, { passive: true });
+  viewport.addEventListener('scroll', () => {
+    if (!walkRafId) {
+      walkRafId = requestAnimationFrame(updateMobileWalk);
+    }
+  }, { passive: true });
 
   // Hỗ trợ nhấn-giữ-kéo bằng chuột khi test chế độ mob trên brow máy tính
   let isDragging = false, startX = 0, scrollLeftStart = 0;
@@ -221,6 +222,8 @@ window.addEventListener('load', () => {
   if (isMobileWalk() && viewport) {
     viewport.scrollLeft = 0;
     updateMobileWalk();
+  } else if (container) {
+    container.style.transform = '';
   }
 });
 
@@ -231,7 +234,7 @@ canvas.width = 931;
 canvas.height = 1066;
 
 const stars = [];
-const starCount = 65;
+const starCount = isMobileWalk() ? 24 : 65;
 
 function createStar() {
     return {

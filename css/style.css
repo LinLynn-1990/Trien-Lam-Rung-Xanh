@@ -612,6 +612,7 @@ body {
     inset: 0;
     width: 100vw;
     height: 100vh;
+    height: 100dvh;
     overflow-x: auto;
     overflow-y: hidden;
     -webkit-overflow-scrolling: touch;
@@ -629,9 +630,11 @@ body {
   }
 
   .parallax-scene {
-    width: 177.78vh; /* Giữ nguyên tỷ lệ 16:9 của khu rừng theo chiều cao 100vh giống file 5 */
+    width: 177.78vh;
+    width: 177.78dvh; /* Giữ nguyên tỷ lệ 16:9 theo chiều cao thực tế trên Zalo & mobile browser */
     min-width: 100vw;
     height: 100vh;
+    height: 100dvh;
     display: block;
   }
 
@@ -656,15 +659,25 @@ body {
     object-position: bottom right;
   }
 
-  /* Giảm size lady bớt 20% (từ 67.2vw/68vh -> 53.76vw/54.4vh) và căn mặt cô gái ở nửa trái màn hình */
+  /* Giảm size lady bớt 20% và dùng dvh để Zalo & trình duyệt mobile scale đồng nhất */
   .character-container {
     width: clamp(53.76vw, 54.4vh, 608px);
+    width: clamp(53.76vw, 54.4dvh, 608px);
     max-width: none;
     left: calc(83vw - 39vh);
+    left: calc(83vw - 39dvh);
     bottom: 0%;
+    filter: none !important;
+  }
+  .character-container:hover,
+  .character-container:has(#global:hover) {
+    filter: none !important;
+  }
+  #Back_2, #Back_1, #Front-1, #Cay_2, .character-container {
+    will-change: transform;
   }
 
-  /* Câu thơ trên mob: đưa lên phía trên và cố định theo màn hình khi kéo trái/phải */
+  /* Câu thơ trên mob: đưa lên phía trên và cố định theo màn hình thực (dvh) khi kéo trái/phải */
   .forest-quote {
     position: fixed;
     top: 5.5%;
@@ -674,15 +687,15 @@ body {
   .forest-quote-line1-sub,
   .forest-quote-line2,
   .forest-quote-line2-sub {
-    line-height: 3.7vh;
-    height: 3.7vh;
+    line-height: 3.7dvh;
+    height: 3.7dvh;
   }
-  .forest-quote-line1-sub { margin-top: -0.2vh; margin-left: 4.5vh; }
-  .forest-quote-line2 { margin-top: 1.5vh; margin-left: 9.5vh; }
-  .forest-quote-line2-sub { margin-top: -0.74vh; margin-left: 14.5vh; }
-  .q-reg { font-size: 3.30vh; line-height: 3.7vh; }
-  .q-bold { font-size: 4.31vh; line-height: 3.7vh; }
-  .quote-firefly { width: 5.2vh; height: 2.2vh; margin-left: 1.9vh; transform: translateY(0.25vh); }
+  .forest-quote-line1-sub { margin-top: -0.2dvh; margin-left: 4.5dvh; }
+  .forest-quote-line2 { margin-top: 1.5dvh; margin-left: 9.5dvh; }
+  .forest-quote-line2-sub { margin-top: -0.74dvh; margin-left: 14.5dvh; }
+  .q-reg { font-size: 3.30dvh; line-height: 3.7dvh; }
+  .q-bold { font-size: 4.31dvh; line-height: 3.7dvh; }
+  .quote-firefly { width: 5.2dvh; height: 2.2dvh; margin-left: 1.9dvh; transform: translateY(0.25dvh); }
 }
 
 /* =========================================
