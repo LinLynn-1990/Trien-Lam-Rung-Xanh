@@ -667,11 +667,13 @@ body {
     left: calc(85vw - clamp(53.76vw, 54.4vh, 608px));
     left: calc(85vw - clamp(53.76vw, 54.4dvh, 608px));
     bottom: 0%;
-    filter: none !important;
   }
-  .character-container:hover,
-  .character-container:has(#global:hover) {
-    filter: none !important;
+  @media (hover: none), (pointer: coarse) {
+    .character-container,
+    .character-container:hover,
+    .character-container:has(#global:hover) {
+      filter: none !important;
+    }
   }
   #Back_2, #Back_1, #Front-1, #Cay_2, .character-container {
     will-change: transform;
@@ -689,17 +691,17 @@ body {
     transition: opacity 0.75s ease-in-out, filter 0.75s ease-in-out;
   }
   .mob-hint-glow-layer:not(.active) {
-    opacity: 0.42 !important;
-    filter: brightness(1.12) drop-shadow(0 0 10px rgba(92, 197, 246, 0.52)) drop-shadow(0 0 22px rgba(138, 43, 226, 0.52)) !important;
+    opacity: 0.72 !important;
+    filter: brightness(1.3) drop-shadow(0 0 12px rgba(56, 225, 255, 0.78)) drop-shadow(0 0 30px rgba(138, 43, 226, 0.78)) !important;
   }
   .mob-hint-glow-solid {
-    filter: brightness(1.16) drop-shadow(0 0 8px rgba(92, 197, 246, 0.45)) drop-shadow(0 0 18px rgba(138, 43, 226, 0.45)) !important;
+    filter: brightness(1.35) drop-shadow(0 0 10px rgba(56, 225, 255, 0.72)) drop-shadow(0 0 26px rgba(138, 43, 226, 0.72)) !important;
   }
 
-  /* Câu thơ trên mob: đưa lên phía trên và cố định theo màn hình thực (dvh) khi kéo trái/phải */
+  /* Câu thơ trên mob & dek dọc: hạ xuống dưới thanh nhạc mini để không bị che */
   .forest-quote {
     position: fixed;
-    top: 5.5%;
+    top: max(12.5%, 72px);
     left: 4vw;
   }
   .forest-quote-line1,
@@ -1551,11 +1553,11 @@ body {
 }
 @media (max-width: 640px) {
   .mini-media-bar {
-    top: 14px;
-    left: 12px;
-    transform: none;
-    max-width: calc(100vw - 128px);
-    padding: 6px 9px;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: calc(100vw - 24px);
+    padding: 6px 10px;
     gap: 6px;
   }
   .mini-media-btn {
