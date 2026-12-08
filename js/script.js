@@ -537,6 +537,14 @@ hotspots.forEach(zone => {
   let activeVisionTab = 'vision';
   let isVisionCollapsed = false;
   let hasVisitedMusic = false;
+  let hasStartedMusic = false;
+  let isMusicPlaying = false;
+  let loadedVideoId = '';
+  let ytPlayer = null;
+  let ytApiReady = false;
+  let ytApiLoading = false;
+  let pendingPlayTrackIdx = null;
+  let isMusicStageActive = false;
 
   const MUSIC_DESCRIPTIONS = {
     vision: {
@@ -598,6 +606,7 @@ hotspots.forEach(zone => {
         box.classList.remove('collapsed');
         box.innerHTML = renderVisionBoxHtml();
         bindVisionControls();
+        requestAnimationFrame(syncYtHostPosition);
       });
     });
     if (toggleBtn) {
@@ -606,6 +615,7 @@ hotspots.forEach(zone => {
         box.classList.toggle('collapsed', isVisionCollapsed);
         toggleBtn.setAttribute('aria-expanded', String(!isVisionCollapsed));
         toggleBtn.textContent = isVisionCollapsed ? 'Mở rộng ▼' : 'Thu gọn ▲';
+        requestAnimationFrame(syncYtHostPosition);
       });
     }
   }
@@ -819,6 +829,8 @@ hotspots.forEach(zone => {
   }
 
   function openGallery(catKey) {
+    isMusicStageActive = false;
+    syncYtHostPosition();
     const cat = CATEGORIES[catKey] || CATEGORIES.digital;
     setActiveTab(catKey);
     modalTitle.textContent = cat.title;
@@ -826,6 +838,7 @@ hotspots.forEach(zone => {
     unlockTab(catKey);
     renderGalleryItems(catKey);
     backdrop.classList.add('open');
+    updateMiniMediaBar();
     fetchBloggerFeed(catKey, () => {
       if (backdrop.classList.contains('open') && modalTitle.textContent === cat.title) {
         renderGalleryItems(catKey);
@@ -833,22 +846,208 @@ hotspots.forEach(zone => {
     });
   }
 
-  function renderMusicStage() {
+  // Tạo khung phát YouTube cố định và thanh điều khiển nhạc mini trên màn hình chính
+  const ytHost = document.createElement('div');
+  ytHost.id = 'ytGlobalPlayerHost';
+  ytHost.className = 'yt-global-host';
+  const ytInner = document.createElement('div');
+  ytInner.id = 'ytGlobalPlayerInner';
+  ytHost.appendChild(ytInner);
+  document.body.appendChild(ytHost);
+
+  const miniBar = document.createElement('div');
+  miniBar.id = 'miniMediaBar';
+  miniBar.className = 'mini-media-bar';
+  miniBar.innerHTML = `
+    <div class="mini-media-info">
+      <span class="mini-media-icon">♪</span>
+      <span class="mini-media-title" id="miniMediaTitle"></span>
+    </div>
+    <div class="mini-media-controls">
+      <button type="button" class="mini-media-btn" id="miniPrevBtn" title="Bài trước" aria-label="Bài trước">⏮</button>
+      <button type="button" class="mini-media-btn play-btn" id="miniPlayPauseBtn" title="Phát / Tạm dừng" aria-label="Phát / Tạm dừng">▶</button>
+      <button type="button" class="mini-media-btn" id="miniNextBtn" title="Bài tiếp theo" aria-label="Bài tiếp theo">⏭</button>
+      <button type="button" class="mini-media-btn" id="miniExpandBtn" title="Mở rộng trình phát" aria-label="Mở rộng">⤢</button>
+      <button type="button" class="mini-media-btn close-btn" id="miniCloseBtn" title="Tắt nhạc" aria-label="Tắt nhạc">✕</button>
+    </div>
+  `;
+  document.body.appendChild(miniBar);
+
+  const miniTitleEl = document.getElementById('miniMediaTitle');
+  const miniPlayPauseBtn = document.getElementById('miniPlayPauseBtn');
+
+  function updateMiniMediaBar() {
     const track = MUSIC_TRACKS[activeTrackIdx] || MUSIC_TRACKS[0];
-    const playerHtml = track.youtubeId
-      ? `<iframe src="https://www.youtube.com/embed/${track.youtubeId}?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
-      : `<div class="stage-placeholder">
-           <div class="stage-placeholder-icon">♪</div>
-           <div class="stage-placeholder-title">${track.title}</div>
-           <div class="stage-placeholder-desc">Sân khấu âm nhạc đã sẵn sàng — gửi link YouTube để nhúng phát trực tiếp tại đây.</div>
-         </div>`;
+    if (miniTitleEl) miniTitleEl.textContent = track ? track.title : '';
+    if (miniPlayPauseBtn) miniPlayPauseBtn.textContent = isMusicPlaying ? '⏸' : '▶';
+    const shouldShow = hasStartedMusic && !backdrop.classList.contains('open');
+    miniBar.classList.toggle('visible', shouldShow);
+  }
+
+  function sendYtCommand(func) {
+    const iframe = ytHost.querySelector('iframe');
+    if (iframe && iframe.contentWindow) {
+      iframe.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: '' }), '*');
+    }
+  }
+
+  function ensureYtPlayer(videoId, autoPlay) {
+    if (!videoId) return;
+    if (ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
+      if (loadedVideoId !== videoId) {
+        loadedVideoId = videoId;
+        if (autoPlay) {
+          ytPlayer.loadVideoById(videoId);
+        } else {
+          ytPlayer.cueVideoById(videoId);
+        }
+      } else if (autoPlay && !isMusicPlaying && typeof ytPlayer.playVideo === 'function') {
+        ytPlayer.playVideo();
+      }
+      return;
+    }
+
+    pendingPlayTrackIdx = autoPlay ? activeTrackIdx : null;
+    if (window.YT && window.YT.Player) {
+      ytApiReady = true;
+      createYtPlayerInstance(videoId, autoPlay);
+      return;
+    }
+    if (!ytApiLoading) {
+      ytApiLoading = true;
+      const prevReady = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function() {
+        ytApiReady = true;
+        if (typeof prevReady === 'function') prevReady();
+        const t = MUSIC_TRACKS[activeTrackIdx] || MUSIC_TRACKS[0];
+        createYtPlayerInstance(t.youtubeId, pendingPlayTrackIdx !== null);
+      };
+      const tag = document.createElement('script');
+      tag.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(tag);
+    }
+  }
+
+  function createYtPlayerInstance(videoId, autoPlay) {
+    if (ytPlayer || !window.YT || !window.YT.Player) return;
+    loadedVideoId = videoId;
+    ytPlayer = new window.YT.Player('ytGlobalPlayerInner', {
+      videoId: videoId,
+      playerVars: {
+        rel: 0,
+        playsinline: 1,
+        enablejsapi: 1,
+        origin: window.location.origin
+      },
+      events: {
+        onReady: () => {
+          if (autoPlay && ytPlayer && typeof ytPlayer.playVideo === 'function') {
+            ytPlayer.playVideo();
+          }
+        },
+        onStateChange: (e) => {
+          if (!window.YT || !window.YT.PlayerState) return;
+          if (e.data === window.YT.PlayerState.PLAYING) {
+            hasStartedMusic = true;
+            isMusicPlaying = true;
+            updateMiniMediaBar();
+          } else if (e.data === window.YT.PlayerState.PAUSED) {
+            isMusicPlaying = false;
+            updateMiniMediaBar();
+          } else if (e.data === window.YT.PlayerState.ENDED) {
+            isMusicPlaying = false;
+            switchMusicTrack(1);
+          }
+        }
+      }
+    });
+  }
+
+  function syncYtHostPosition() {
+    if (!isMusicStageActive || !backdrop.classList.contains('open')) {
+      ytHost.classList.remove('docked');
+      ytHost.style.left = '-9999px';
+      ytHost.style.top = '0px';
+      ytHost.style.width = '200px';
+      ytHost.style.height = '200px';
+      ytHost.style.clipPath = '';
+      return;
+    }
+    const box = document.getElementById('stagePlayerBox');
+    if (!box) return;
+    const r = box.getBoundingClientRect();
+    const bodyRect = modalBody.getBoundingClientRect();
+    ytHost.classList.add('docked');
+    ytHost.style.left = r.left + 'px';
+    ytHost.style.top = r.top + 'px';
+    ytHost.style.width = r.width + 'px';
+    ytHost.style.height = r.height + 'px';
+    const clipTop = Math.max(0, bodyRect.top - r.top);
+    const clipBottom = Math.max(0, r.bottom - bodyRect.bottom);
+    ytHost.style.clipPath = (clipTop > 0 || clipBottom > 0)
+      ? `inset(${clipTop}px 0 ${clipBottom}px 0 round 14px)`
+      : '';
+  }
+
+  function switchMusicTrack(step) {
+    activeTrackIdx = (activeTrackIdx + step + MUSIC_TRACKS.length) % MUSIC_TRACKS.length;
+    hasStartedMusic = true;
+    const track = MUSIC_TRACKS[activeTrackIdx] || MUSIC_TRACKS[0];
+    ensureYtPlayer(track.youtubeId, true);
+    updateTracklistHighlight();
+    updateMiniMediaBar();
+  }
+
+  function updateTracklistHighlight() {
+    modalBody.querySelectorAll('.track-item').forEach((btn, idx) => {
+      btn.classList.toggle('active', idx === activeTrackIdx);
+    });
+  }
+
+  document.getElementById('miniPrevBtn').addEventListener('click', () => switchMusicTrack(-1));
+  document.getElementById('miniNextBtn').addEventListener('click', () => switchMusicTrack(1));
+  document.getElementById('miniPlayPauseBtn').addEventListener('click', () => {
+    if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
+      if (isMusicPlaying) {
+        ytPlayer.pauseVideo();
+        isMusicPlaying = false;
+      } else {
+        ytPlayer.playVideo();
+        isMusicPlaying = true;
+      }
+    } else {
+      sendYtCommand(isMusicPlaying ? 'pauseVideo' : 'playVideo');
+      isMusicPlaying = !isMusicPlaying;
+    }
+    updateMiniMediaBar();
+  });
+  document.getElementById('miniExpandBtn').addEventListener('click', () => {
+    openMusic();
+  });
+  document.getElementById('miniCloseBtn').addEventListener('click', () => {
+    if (ytPlayer && typeof ytPlayer.stopVideo === 'function') {
+      ytPlayer.stopVideo();
+    } else {
+      sendYtCommand('stopVideo');
+    }
+    hasStartedMusic = false;
+    isMusicPlaying = false;
+    updateMiniMediaBar();
+  });
+
+  modalBody.addEventListener('scroll', syncYtHostPosition, { passive: true });
+  window.addEventListener('resize', syncYtHostPosition);
+
+  function renderMusicStage() {
+    isMusicStageActive = true;
+    const track = MUSIC_TRACKS[activeTrackIdx] || MUSIC_TRACKS[0];
 
     modalBody.innerHTML = `
       <div class="music-vision ${isVisionCollapsed ? 'collapsed' : ''}" id="musicVisionBox">
         ${renderVisionBoxHtml()}
       </div>
       <div class="cinema-stage">
-        <div class="stage-player-box">${playerHtml}</div>
+        <div class="stage-player-box" id="stagePlayerBox"></div>
         <div class="tracklist">
           ${MUSIC_TRACKS.map((t, i) => `
             <button type="button" class="track-item ${i === activeTrackIdx ? 'active' : ''}" data-track-idx="${i}">
@@ -866,11 +1065,17 @@ hotspots.forEach(zone => {
       </div>`;
 
     bindVisionControls();
+    ensureYtPlayer(track.youtubeId, false);
+    requestAnimationFrame(syncYtHostPosition);
 
     modalBody.querySelectorAll('.track-item').forEach(btn => {
       btn.addEventListener('click', () => {
         activeTrackIdx = Number(btn.getAttribute('data-track-idx'));
-        renderMusicStage();
+        hasStartedMusic = true;
+        const chosen = MUSIC_TRACKS[activeTrackIdx] || MUSIC_TRACKS[0];
+        ensureYtPlayer(chosen.youtubeId, true);
+        updateTracklistHighlight();
+        updateMiniMediaBar();
       });
     });
   }
@@ -886,8 +1091,9 @@ hotspots.forEach(zone => {
     modalTitle.textContent = 'YouTube Music Videos';
     modalSubtitle.textContent = 'Sân khấu âm nhạc trong rừng';
     unlockTab('music');
-    renderMusicStage();
     backdrop.classList.add('open');
+    renderMusicStage();
+    updateMiniMediaBar();
   }
 
   // Chuyển tab ngay trong pop-up
@@ -907,6 +1113,8 @@ hotspots.forEach(zone => {
 
   function closeModal() {
     backdrop.classList.remove('open');
+    syncYtHostPosition();
+    updateMiniMediaBar();
   }
   modalCloseBtn.addEventListener('click', closeModal);
   backdrop.addEventListener('click', (e) => {
