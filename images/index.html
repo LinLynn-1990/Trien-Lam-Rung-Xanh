@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Parallax Portfolio - Linh</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Corinthia:wght@400;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="scene-viewport" id="sceneViewport">
+  <main class="parallax-scene">
+    <!-- Nền khu rừng -->
+    <img src="images/Back_2.webp"       alt="Back_2"       id="Back_2"       class="layer">
+    <img src="images/Back_1.webp"       alt="Back_1"       id="Back_1"       class="layer">
+    <img src="images/Part-1.webp"       alt="Part-1"       id="Part-1">
+    <img src="images/la_3.webp"         alt="la_3"         id="la_3"         class="layer">
+    <img src="images/Cay_brochure.webp" alt="Cay_brochure" id="Cay_brochure" class="layer">
+
+       
+    <img src="images/Part-2.webp"       alt="Part-2"       id="Part-2"       class="layer">
+
+    <!-- NHÂN VẬT CÔ GÁI -->
+    <div class="character-container" id="charContainer">
+        <img src="images/layer-toc-5.webp" class="layer-toc-5" alt="Tóc 5">
+        <img src="images/layer-base.webp" class="layer-base" alt="Nhân vật Base">
+        <img src="images/layer-ao.webp" class="layer-ao" alt="Áo">
+        <img src="images/layer-khan-1.webp" class="layer-khan-1" alt="Khăn 1">
+        <img src="images/layer-khan-2.webp" class="layer-khan-2" alt="Khăn 2">
+        <img src="images/layer-khan-3.webp" class="layer-khan-3" alt="Khăn 3">
+        <img src="images/layer-khan-4.webp" class="layer-khan-4" alt="Khăn 4">
+        
+        <img src="images/layer-toc-1.webp" class="layer-toc-1" alt="Tóc 1">
+        <img src="images/layer-toc-2.webp" class="layer-toc-2" alt="Tóc 2">
+        <img src="images/layer-toc-3.webp" class="layer-toc-3" alt="Tóc 3">
+        <img src="images/layer-toc-4.webp" class="layer-toc-4" alt="Tóc 4">
+
+        <img src="images/layer-sparkle-3.webp" class="layer-sparkle-3" alt="Sparkle 3">
+        <img src="images/layer-sparkle-2.webp" class="layer-sparkle-2" alt="Sparkle 2">
+        <img src="images/layer-sparkle-1.webp" class="layer-sparkle-1" alt="Sparkle 1">
+
+        <canvas id="gemSparkleCanvas"></canvas>
+        <img src="images/global.webp" class="layer-global" id="global" alt="Global" data-action="profile" data-label="Về Amber" data-sub="Quay lại trang chủ Portfolio">
+        <div id="zone-5" class="hotspot" data-target="charContainer" data-is-hidden="false" data-action="music" data-label="YouTube Music Videos" data-sub="Sân khấu video nhạc"></div>
+    </div>
+
+    <!-- Các lớp tiền cảnh khu rừng -->
+    <img src="images/la_1.webp"         alt="la_1"         id="la_1"         class="layer">
+    <img src="images/Front-1.webp"      alt="Front-1"      id="Front-1"      class="layer">
+    <img src="images/la_2.webp"         alt="la_2"         id="la_2"         class="layer">
+    <img src="images/Hoa-nam-1.webp"    alt="Hoa-nam-1"    id="Hoa-nam-1"    class="layer">
+    <img src="images/ke_1.webp"         alt="ke_1"         id="ke_1"         class="layer">
+
+    <!-- Các layer ẩn mắt (Hover) -->
+    <img src="images/Cay_2.webp"        alt="Cay_2"        id="Cay_2"        class="layer hover-layer">
+    <img src="images/Hoa-nam-2.webp"    alt="Hoa-nam-2"    id="Hoa-nam-2"    class="layer hover-layer">
+    <img src="images/ke_2.webp"         alt="ke_2"         id="ke_2"         class="layer hover-layer">
+
+    <!-- 4 vùng tương tác khu rừng -->
+    <div id="zone-1" class="hotspot" data-target="Cay_brochure" data-is-hidden="false" data-action="gallery" data-category="digital" data-label="Digital Painting" data-sub="Tranh minh họa kỹ thuật số">
+      <div class="firefly-wrapper"></div>
+    </div>
+    <div id="zone-2" class="hotspot" data-target="Hoa-nam-2"    data-is-hidden="true"  data-action="gallery" data-category="watercolor" data-label="Watercolor Painting" data-sub="Tranh màu nước">
+      <div class="firefly-wrapper"></div>
+    </div>
+    <div id="zone-3" class="hotspot" data-target="Cay_2"        data-is-hidden="true"  data-action="gallery" data-category="vector" data-label="Vector Painting" data-sub="Nghệ thuật Vector">
+      <div class="firefly-wrapper"></div>
+    </div>
+    <div id="zone-4" class="hotspot" data-target="ke_2"         data-is-hidden="true"  data-action="gallery" data-category="sketch" data-label="Sketch" data-sub="Phác thảo &amp; ký họa">
+      <div class="firefly-wrapper"></div>
+    </div>
+    <!-- 2 câu thơ kèm đom đóm ngay sau chữ mật -->
+    <div class="forest-quote" id="forestQuote" aria-hidden="true">
+      <div class="forest-quote-line1">
+        <span class="q-reg" data-text="Nơi nào"></span><span class="quote-firefly" id="quoteFirefly"></span>
+      </div>
+      <div class="forest-quote-line1-sub">
+        <span class="q-bold" data-text="có đom đóm ghé qua,"></span>
+      </div>
+      <div class="forest-quote-line2">
+        <span class="q-reg" data-text="Nơi đó"></span>
+      </div>
+      <div class="forest-quote-line2-sub">
+        <span class="q-bold" data-text="cất giữ một bí mật."></span>
+      </div>
+    </div>
+    <div class="magic-firefly-container" id="fireflyContainer"></div>
+    <div class="right-firefly-container" id="rightFireflyContainer"></div>
+
+  </main>
+  </div>
+
+
+  <!-- Nhãn tên khi hover vào 6 vùng -->
+  <div class="zone-tooltip" id="zoneTooltip" aria-hidden="true">
+    <div class="zone-tooltip-title" id="zoneTooltipTitle"></div>
+    <div class="zone-tooltip-sub" id="zoneTooltipSub"></div>
+  </div>
+
+  <!-- Nút Khám phá nhanh 6 điểm -->
+  <div class="forest-nav-wrap">
+    <button type="button" class="forest-nav-btn" id="forestNavBtn">✦ Khám phá</button>
+    <div class="forest-nav-menu" id="forestNavMenu">
+      <button type="button" class="forest-nav-item" data-nav-action="gallery" data-nav-cat="digital">Digital Painting <span class="tag">Cây trái</span></button>
+      <button type="button" class="forest-nav-item" data-nav-action="gallery" data-nav-cat="watercolor">Watercolor Painting <span class="tag">Hoa nấm</span></button>
+      <button type="button" class="forest-nav-item" data-nav-action="gallery" data-nav-cat="vector">Vector Painting <span class="tag">Cây phải</span></button>
+      <button type="button" class="forest-nav-item" data-nav-action="gallery" data-nav-cat="sketch">Sketch <span class="tag">Kệ phải</span></button>
+      <button type="button" class="forest-nav-item" data-nav-action="music">YouTube Music Videos <span class="tag">Cô gái</span></button>
+      <a class="forest-nav-item" href="https://linlynn-1990.github.io/LinLynn-portfolio/" target="_blank" rel="noopener">Về Amber <span class="tag">Quả cầu</span></a>
+    </div>
+  </div>
+
+  <!-- Pop-up kính mờ Triển lãm tranh & Sân khấu Video -->
+  <div class="forest-modal-backdrop" id="forestModalBackdrop" role="dialog" aria-modal="true">
+    <div class="forest-modal">
+      <div class="forest-modal-header">
+        <div class="forest-modal-title-group">
+          <div class="forest-modal-title" id="modalTitle">Digital Painting</div>
+          <div class="forest-modal-subtitle" id="modalSubtitle">Tranh minh họa kỹ thuật số</div>
+        </div>
+        <div class="forest-modal-actions">
+          <button type="button" class="forest-close-btn" id="modalCloseBtn" aria-label="Đóng">&times;</button>
+        </div>
+      </div>
+      <div class="forest-modal-body" id="modalBody"></div>
+    </div>
+    <div class="forest-modal-dock" id="modalTabs">
+      <button type="button" class="forest-tab-btn locked" data-tab="digital" data-name="Digital">🔒 Digital</button>
+      <button type="button" class="forest-tab-btn locked" data-tab="watercolor" data-name="Watercolor">🔒 Watercolor</button>
+      <button type="button" class="forest-tab-btn locked" data-tab="vector" data-name="Vector">🔒 Vector</button>
+      <button type="button" class="forest-tab-btn locked" data-tab="sketch" data-name="Sketch">🔒 Sketch</button>
+      <button type="button" class="forest-tab-btn locked" data-tab="music" data-name="Music Videos">🔒 Music Videos</button>
+    </div>
+    <div class="forest-dock-hint" id="dockHint"></div>
+  </div>
+
+  <!-- Spotlight xem tranh phóng lớn -->
+  <div class="spotlight-backdrop" id="spotlightBackdrop">
+    <div class="spotlight-content">
+      <img id="spotlightImg" src="" alt="">
+      <div class="spotlight-bar">
+        <button type="button" class="spotlight-nav" id="spotlightPrev">← Trước</button>
+        <span id="spotlightTitle" style="font-family:'CormorantGaramondItalicCustom',serif;font-style:italic;font-size:20px;"></span>
+        <button type="button" class="spotlight-nav" id="spotlightNext">Sau →</button>
+        <button type="button" class="forest-close-btn" id="spotlightClose" aria-label="Đóng">&times;</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
