@@ -455,6 +455,20 @@ hotspots.forEach(zone => {
           title: '[Digital painting] 16',
           img: 'images/gallery-digital-16.jpg',
           link: BLOG_BASE + '/2024/10/digital-painting-16.html'
+        },
+        {
+          title: '[Digital painting] 05 (1)',
+          img: 'images/IMG_0593.jpg',
+          link: BLOG_BASE + '/search/label/%5BDigital%20painting%5D',
+          isLocal: true,
+          afterTitle: '05'
+        },
+        {
+          title: '[Digital painting] 05 (2)',
+          img: 'images/IMG_0127.jpg',
+          link: BLOG_BASE + '/search/label/%5BDigital%20painting%5D',
+          isLocal: true,
+          afterTitle: '05'
         }
       ]
     },
@@ -785,8 +799,20 @@ hotspots.forEach(zone => {
           if (img) parsed.push({ title, img, link });
         });
         if (parsed.length > 0) {
-          const pinnedLocal = (cat.items || []).filter(item => item.isLocal);
-          cat.items = [...pinnedLocal, ...parsed];
+          const localItems = (cat.items || []).filter(item => item.isLocal);
+          const topPinned = localItems.filter(item => !item.afterTitle);
+          const afterGroups = localItems.filter(item => item.afterTitle);
+          const merged = [...topPinned, ...parsed];
+          if (afterGroups.length > 0) {
+            const targetKey = afterGroups[0].afterTitle;
+            const matchIdx = merged.findIndex(item => item.title && item.title.includes(targetKey));
+            if (matchIdx !== -1) {
+              merged.splice(matchIdx + 1, 0, ...afterGroups);
+            } else {
+              merged.push(...afterGroups);
+            }
+          }
+          cat.items = merged;
           loadedFeeds[catKey] = true;
         }
       } catch (err) {}
@@ -1128,6 +1154,7 @@ hotspots.forEach(zone => {
     const item = currentItems[currentIndex];
     spotlightImg.src = item.img;
     spotlightImg.alt = item.title;
+    spotlightImg.title = 'Bấm vào ảnh để xem kích thước gốc';
     spotlightTitle.textContent = item.title;
             spotlightBackdrop.classList.add('open');
   }
@@ -1139,6 +1166,43 @@ hotspots.forEach(zone => {
   spotlightClose.addEventListener('click', closeSpotlight);
   spotlightBackdrop.addEventListener('click', (e) => {
     if (e.target === spotlightBackdrop) closeSpotlight();
+  });
+
+  // Pop-up xem ảnh gốc kích thước đầy đủ khi kích vào ảnh trong Spotlight
+  let originalViewerEl = null;
+  function openOriginalViewer(src, alt) {
+    if (!src) return;
+    if (!originalViewerEl) {
+      originalViewerEl = document.createElement('div');
+      originalViewerEl.className = 'original-viewer-backdrop';
+      originalViewerEl.innerHTML = `
+        <button type="button" class="original-viewer-close" id="originalViewerClose" aria-label="Đóng ảnh gốc">&times;</button>
+        <img class="original-viewer-img" id="originalViewerImg" src="" alt="">
+      `;
+      document.body.appendChild(originalViewerEl);
+      originalViewerEl.querySelector('#originalViewerClose').addEventListener('click', () => {
+        originalViewerEl.classList.remove('open');
+      });
+      originalViewerEl.addEventListener('click', (e) => {
+        if (e.target === originalViewerEl) originalViewerEl.classList.remove('open');
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && originalViewerEl && originalViewerEl.classList.contains('open')) {
+          originalViewerEl.classList.remove('open');
+        }
+      });
+    }
+    const imgEl = originalViewerEl.querySelector('#originalViewerImg');
+    imgEl.src = src;
+    imgEl.alt = alt || '';
+    originalViewerEl.scrollTop = 0;
+    originalViewerEl.scrollLeft = 0;
+    originalViewerEl.classList.add('open');
+  }
+
+  spotlightImg.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openOriginalViewer(spotlightImg.src, spotlightImg.alt);
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
