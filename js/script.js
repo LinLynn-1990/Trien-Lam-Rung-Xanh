@@ -1168,7 +1168,7 @@ hotspots.forEach(zone => {
     if (e.target === spotlightBackdrop) closeSpotlight();
   });
 
-  // Pop-up xem ảnh gốc kích thước đầy đủ khi kích vào ảnh trong Spotlight
+  // Pop-up xem ảnh gốc với thao tác phóng to / thu nhỏ linh hoạt bằng tay (pinch, kéo, double-tap)
   let originalViewerEl = null;
   function openOriginalViewer(src, alt) {
     if (!src) return;
@@ -1177,14 +1177,146 @@ hotspots.forEach(zone => {
       originalViewerEl.className = 'original-viewer-backdrop';
       originalViewerEl.innerHTML = `
         <button type="button" class="original-viewer-close" id="originalViewerClose" aria-label="Đóng ảnh gốc">&times;</button>
-        <img class="original-viewer-img" id="originalViewerImg" src="" alt="">
+        <div class="original-viewer-stage" id="originalViewerStage">
+          <img class="original-viewer-img" id="originalViewerImg" src="" alt="">
+        </div>
       `;
       document.body.appendChild(originalViewerEl);
-      originalViewerEl.querySelector('#originalViewerClose').addEventListener('click', () => {
+
+      const closeBtn = originalViewerEl.querySelector('#originalViewerClose');
+      const stageEl = originalViewerEl.querySelector('#originalViewerStage');
+      const imgEl = originalViewerEl.querySelector('#originalViewerImg');
+
+      let vScale = 1;
+      let vTx = 0;
+      let vTy = 0;
+      let pinchStartDist = 0;
+      let pinchStartScale = 1;
+      let dragStartX = 0;
+      let dragStartY = 0;
+      let dragBaseTx = 0;
+      let dragBaseTy = 0;
+      let isTouchPanning = false;
+      let isMousePanning = false;
+      let lastTapTime = 0;
+
+      function applyViewerTransform(withTransition) {
+        imgEl.style.transition = withTransition ? 'transform 0.2s ease-out' : 'none';
+        imgEl.style.transform = `translate3d(${vTx}px, ${vTy}px, 0) scale(${vScale})`;
+      }
+
+      function resetViewerTransform() {
+        vScale = 1;
+        vTx = 0;
+        vTy = 0;
+        applyViewerTransform(false);
+      }
+
+      originalViewerEl._resetTransform = resetViewerTransform;
+
+      function getTouchDist(t1, t2) {
+        const dx = t1.clientX - t2.clientX;
+        const dy = t1.clientY - t2.clientY;
+        return Math.hypot(dx, dy);
+      }
+
+      stageEl.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 2) {
+          e.preventDefault();
+          isTouchPanning = false;
+          pinchStartDist = getTouchDist(e.touches[0], e.touches[1]);
+          pinchStartScale = vScale;
+        } else if (e.touches.length === 1) {
+          const now = Date.now();
+          if (now - lastTapTime < 280) {
+            e.preventDefault();
+            if (vScale > 1.05) {
+              vScale = 1;
+              vTx = 0;
+              vTy = 0;
+            } else {
+              vScale = 2.4;
+              vTx = 0;
+              vTy = 0;
+            }
+            applyViewerTransform(true);
+            lastTapTime = 0;
+            return;
+          }
+          lastTapTime = now;
+          if (vScale > 1.01) {
+            isTouchPanning = true;
+            dragStartX = e.touches[0].clientX;
+            dragStartY = e.touches[0].clientY;
+            dragBaseTx = vTx;
+            dragBaseTy = vTy;
+          }
+        }
+      }, { passive: false });
+
+      stageEl.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 2 && pinchStartDist > 0) {
+          e.preventDefault();
+          const dist = getTouchDist(e.touches[0], e.touches[1]);
+          vScale = Math.min(5, Math.max(1, pinchStartScale * (dist / pinchStartDist)));
+          if (vScale <= 1.01) {
+            vScale = 1;
+            vTx = 0;
+            vTy = 0;
+          }
+          applyViewerTransform(false);
+        } else if (e.touches.length === 1 && isTouchPanning && vScale > 1.01) {
+          e.preventDefault();
+          vTx = dragBaseTx + (e.touches[0].clientX - dragStartX);
+          vTy = dragBaseTy + (e.touches[0].clientY - dragStartY);
+          applyViewerTransform(false);
+        }
+      }, { passive: false });
+
+      stageEl.addEventListener('touchend', (e) => {
+        if (e.touches.length < 2) pinchStartDist = 0;
+        if (e.touches.length === 0) isTouchPanning = false;
+      });
+
+      // Hỗ trợ cuộn chuột phóng to / thu nhỏ và kéo trên desktop
+      stageEl.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 1.15 : 0.87;
+        vScale = Math.min(5, Math.max(1, vScale * delta));
+        if (vScale <= 1.01) {
+          vScale = 1;
+          vTx = 0;
+          vTy = 0;
+        }
+        applyViewerTransform(false);
+      }, { passive: false });
+
+      imgEl.addEventListener('mousedown', (e) => {
+        if (vScale <= 1.01) return;
+        e.preventDefault();
+        isMousePanning = true;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        dragBaseTx = vTx;
+        dragBaseTy = vTy;
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!isMousePanning) return;
+        vTx = dragBaseTx + (e.clientX - dragStartX);
+        vTy = dragBaseTy + (e.clientY - dragStartY);
+        applyViewerTransform(false);
+      });
+      window.addEventListener('mouseup', () => {
+        isMousePanning = false;
+      });
+
+      closeBtn.addEventListener('click', () => {
         originalViewerEl.classList.remove('open');
       });
-      originalViewerEl.addEventListener('click', (e) => {
-        if (e.target === originalViewerEl) originalViewerEl.classList.remove('open');
+      stageEl.addEventListener('click', (e) => {
+        if (e.target === stageEl && vScale <= 1.01) {
+          originalViewerEl.classList.remove('open');
+        }
       });
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && originalViewerEl && originalViewerEl.classList.contains('open')) {
@@ -1195,8 +1327,9 @@ hotspots.forEach(zone => {
     const imgEl = originalViewerEl.querySelector('#originalViewerImg');
     imgEl.src = src;
     imgEl.alt = alt || '';
-    originalViewerEl.scrollTop = 0;
-    originalViewerEl.scrollLeft = 0;
+    if (typeof originalViewerEl._resetTransform === 'function') {
+      originalViewerEl._resetTransform();
+    }
     originalViewerEl.classList.add('open');
   }
 

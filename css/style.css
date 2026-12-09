@@ -1593,42 +1593,58 @@ body {
   border: 0;
   display: block;
 }
-/* Pop-up xem ảnh gốc kích thước đầy đủ */
+/* Pop-up xem ảnh gốc kích thước đầy đủ + pinch-to-zoom linh hoạt trên mobile */
 .original-viewer-backdrop {
   position: fixed;
   inset: 0;
   z-index: 1100;
   display: none;
-  padding: 28px;
-  overflow: auto;
-  background: rgba(3, 8, 18, 0.94);
+  padding: max(64px, calc(env(safe-area-inset-top) + 52px)) 14px 20px;
+  overflow: hidden;
+  touch-action: none;
+  background: rgba(3, 8, 18, 0.95);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
 .original-viewer-backdrop.open {
   display: flex;
-  align-items: safe center;
-  justify-content: safe center;
+  align-items: center;
+  justify-content: center;
+}
+.original-viewer-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  touch-action: none;
 }
 .original-viewer-img {
   display: block;
+  max-width: 100%;
+  max-height: 100%;
   width: auto;
   height: auto;
-  max-width: none;
-  max-height: none;
+  object-fit: contain;
   border-radius: 6px;
   box-shadow: 0 14px 50px rgba(0, 0, 0, 0.78);
+  transform-origin: center center;
+  will-change: transform;
+  user-select: none;
+  -webkit-user-drag: none;
+  touch-action: none;
 }
 .original-viewer-close {
   position: fixed;
-  top: 16px;
-  right: 16px;
-  z-index: 1110;
+  top: max(12px, env(safe-area-inset-top));
+  right: 12px;
+  z-index: 1120;
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  border: 1px solid rgba(130, 235, 255, 0.45);
-  background: rgba(10, 28, 52, 0.88);
+  border: 1px solid rgba(130, 235, 255, 0.48);
+  background: rgba(10, 28, 52, 0.92);
   color: #eafaff;
   font-size: 22px;
   line-height: 1;
@@ -1636,7 +1652,7 @@ body {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
   transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
 }
 .original-viewer-close:hover {
