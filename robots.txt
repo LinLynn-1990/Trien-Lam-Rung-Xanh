@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://www.google.com/search?q=https://linlynn-1990.github.io/Trien-Lam-Rung-Xanh/sitemap.xml
